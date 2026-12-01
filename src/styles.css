@@ -203,7 +203,7 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 .duel-hand[data-shape=papel] .shape-papel,
 .duel-hand[data-shape=tijera] .shape-tijera { display: inline; }
 .duel-hand .active, .duel-hand .support { transform-box: view-box; }
-.duel-hand .active { transform-origin: 10px 62px; }
+.duel-hand .active { transform-origin: 14px 57px; }
 .duel-hand .support { transform-origin: 10px 95px; }
 .duel.is-shaking .active { animation: bang var(--beat, 0.21s) ease-in-out 3; }
 .duel.is-shaking .support { animation: squash var(--beat, 0.21s) ease-in-out 3; }
