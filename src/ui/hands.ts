@@ -1,120 +1,119 @@
 import type { Attack } from '../data/attacks';
 
 /**
- * Manos cartoon en SVG para el duelo de cada ronda.
+ * Manos en SVG para el duelo de cada ronda, dibujadas de lado con
+ * proporciones reales (4 dedos + pulgar, antebrazo, uñas y pliegues),
+ * tomando como base una referencia de manos de piedra, papel y tijera.
  *
- * Estilo (tomado de las convenciones de mano cartoon):
- * - 3 dedos + pulgar, gorditos y con la punta más ancha que la base.
- * - Palma cuadrada pero blanda, un poco más angosta en la muñeca.
- * - Una sola silueta con contorno grueso: cada pieza se dibuja primero
- *   en negro con trazo ancho y luego en piel encima, así las piezas se
- *   funden y solo quedan líneas negras en el borde y entre los dedos.
- * - Nudillos marcados solo en el puño (es la pose con tensión).
- * - Puño de manga redondo, en el color de cada jugador.
+ * - Puño: los cuatro dedos doblados al frente y el pulgar cruzado encima.
+ * - Papel: mano plana con los dedos juntos y el pulgar abierto hacia arriba.
+ * - Tijera: dorso de la mano, índice y medio en V, anular y meñique doblados.
+ * - Mano de apoyo (abajo): plana, palma arriba; la mano activa la golpea.
  *
  * La mano mira a la derecha; la del rival se refleja con CSS.
- * La mano activa (arriba) golpea la palma de la otra (abajo).
  */
 
-const INK = '#111';
-const SKIN = '#ffd2a8';
-const SHADE = '#f3b37f';
-const OUTLINE = 7;
+const LINE = '#6b3622'; // contorno café, como en la referencia
+const CREASE = '#b9714d'; // pliegues y nudillos
+const SKIN = '#f8cba6';
+const SHADE = '#eaa983';
+const NAIL = '#fde3d2';
 
-/** Dedo estirado: base angosta y punta redonda más gorda. */
-const finger = (cy: number, length: number, angle = 0) => `
-  <g transform="rotate(${angle} 60 ${cy})">
-    <rect x="56" y="${cy - 6}" width="${length - 4}" height="12" rx="6"/>
-    <circle cx="${56 + length - 8}" cy="${cy}" r="7.5"/>
-  </g>`;
+/** Dibuja piezas como una sola silueta: contorno y relleno encima. */
+const blob = (parts: string, outline = 5) => `
+  <g fill="${LINE}" stroke="${LINE}" stroke-width="${outline}" stroke-linejoin="round">${parts}</g>
+  <g fill="${SKIN}">${parts}</g>`;
 
-/** Dedo doblado: un nudillo redondo al frente del puño. */
-const knuckle = (cy: number) => `<rect x="56" y="${cy - 7.5}" width="26" height="15" rx="7.5"/>`;
+const creases = (d: string, width = 1.8) =>
+  `<path d="${d}" fill="none" stroke="${CREASE}" stroke-width="${width}" stroke-linecap="round"/>`;
 
-/** Pulgar recogido sobre el puño, con la punta gruesa. */
-const tuckedThumb = `
-  <rect x="34" y="25" width="36" height="12" rx="6"/>
-  <circle cx="68" cy="31" r="7.5"/>`;
+const nail = (cx: number, cy: number, angle = 0, rx = 4.5, ry = 3.4) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${cx} ${cy})" fill="${NAIL}" stroke="${CREASE}" stroke-width="1.4"/>`;
 
-const PALM = 'M24 44 Q24 37 32 36 L58 34 Q68 34 68 43 L68 72 Q68 80 58 80 L32 78 Q24 77 24 71 Z';
-const CUFF_ACTIVE = { x: 6, y: 34, w: 24, h: 46 };
-const CUFF_SUPPORT = { x: 4, y: 85, w: 24, h: 20 };
+/** Dedo estirado hacia la derecha desde (x, cy), girado `angle` grados. */
+const finger = (x: number, cy: number, length: number, thick: number, angle = 0) =>
+  `<rect x="${x}" y="${cy - thick / 2}" width="${length}" height="${thick}" rx="${thick / 2}" transform="rotate(${angle} ${x} ${cy})"/>`;
 
-// Centros de los 3 dedos (de arriba abajo), separados para que entre
-// ellos quede una línea negra del contorno.
-const F1 = 42;
-const F2 = 57;
-const F3 = 72;
+// Antebrazo de la mano activa: se angosta un poco hacia la muñeca.
+const FOREARM = 'M0 40 L52 38 Q60 38 62 44 L62 74 Q60 80 52 80 L0 80 Z';
 
-/** Dibuja piezas como una sola silueta: contorno negro y relleno encima. */
-const blob = (parts: string, fill = SKIN) => `
-  <g fill="${INK}" stroke="${INK}" stroke-width="${OUTLINE}" stroke-linejoin="round">${parts}</g>
-  <g fill="${fill}">${parts}</g>`;
-
-// El pulgar va encima con su propio contorno para que se lea sobre la palma.
 const PARTS: Record<Attack, string> = {
-  piedra: blob(`<path d="${PALM}"/>${knuckle(F1)}${knuckle(F2)}${knuckle(F3)}`) + blob(tuckedThumb),
-  papel: blob(`
-    <path d="${PALM}"/>
-    ${finger(F1, 46, -7)}${finger(F2, 52)}${finger(F3, 44, 7)}
-    <g transform="rotate(-50 40 36)">
-      <rect x="36" y="30" width="26" height="12" rx="6"/>
-      <circle cx="60" cy="36" r="7.5"/>
-    </g>`),
+  // Puño visto de lado: nudillos arriba, dedos doblados al frente.
+  piedra:
+    blob(`
+      <path d="${FOREARM}"/>
+      <path d="M56 42 Q58 28 74 26 L104 24 Q116 24 118 34 L118 74 Q116 84 104 84 L68 84 Q56 82 56 72 Z"/>
+      ${finger(98, 34, 30, 15)}${finger(98, 48, 31, 14)}${finger(98, 62, 29, 14)}${finger(98, 75, 24, 12)}`) +
+    creases('M104 41 H124 M104 55 H125 M104 69 H122 M108 34 q-3 4 0 8 M108 48 q-3 4 0 7 M108 62 q-3 4 0 7') +
+    creases('M62 52 Q74 46 84 50') +
+    // Pulgar cruzado sobre el índice y el medio, con su uña.
+    blob(`<rect x="74" y="38" width="48" height="15" rx="7.5" transform="rotate(13 80 45)"/>`, 4.5) +
+    nail(114, 54, 13) +
+    creases('M90 47 q4 4 2 9'),
+
+  // Mano plana: dedos juntos hacia adelante, pulgar abierto hacia arriba.
+  papel:
+    blob(`
+      <path d="${FOREARM}"/>
+      <path d="M56 44 Q60 36 74 36 L100 38 Q108 40 108 48 L108 74 Q106 82 96 82 L68 82 Q56 80 56 72 Z"/>
+      ${finger(96, 45, 52, 12, -3)}${finger(98, 56, 55, 12)}${finger(98, 67, 51, 11.5, 2)}${finger(96, 77, 42, 10, 5)}`) +
+    blob(`<ellipse cx="74" cy="42" rx="12" ry="8"/><rect x="66" y="31" width="44" height="13" rx="6.5" transform="rotate(-36 70 38)"/>`, 4.5) +
+    nail(101, 15, -36, 4.2, 3) +
+    creases('M101 50 H146 M104 61 H150 M103 72 H144 M126 47 v-3 M132 58 v-3 M128 69 v-3') +
+    creases('M66 70 Q80 60 94 66 M72 76 Q84 70 96 74') +
+    creases('M54 46 q-2 14 0 28 M58 48 q-2 12 0 24', 1.5),
+
+  // Dorso de la mano: índice y medio en V, anular y meñique doblados abajo.
   tijera:
-    blob(`<path d="${PALM}"/>${knuckle(F3)}${finger(F2, 54, 4)}${finger(F1, 52, -17)}`) +
-    blob(`<rect x="34" y="27" width="28" height="12" rx="6"/><circle cx="60" cy="33" r="7.5"/>`),
+    blob(`
+      <path d="${FOREARM}"/>
+      <path d="M56 44 Q60 36 74 36 L98 38 Q108 40 108 50 L108 74 Q106 82 96 82 L68 82 Q56 80 56 72 Z"/>
+      ${finger(96, 47, 56, 12.5, -20)}${finger(98, 58, 54, 12.5, 3)}
+      ${finger(96, 68, 22, 12)}${finger(94, 77, 18, 10)}`) +
+    nail(144, 27, -20) +
+    nail(146, 61, 3) +
+    creases('M117 40 v-3 M125 59 v-3 M100 65 q6 0 12 3 M98 74 q6 0 10 2') +
+    creases('M70 48 Q84 44 98 48 M72 58 Q84 56 96 58', 1.5),
 };
 
-/** Detalles interiores: sombra, brillo y nudillos (solo en el puño). */
-const SHADING = `
-  <path d="M31 72 Q46 77 62 73" fill="none" stroke="${SHADE}" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="35" cy="45" rx="4.5" ry="2.6" fill="#fff" opacity="0.85"/>`;
-const DETAILS: Record<Attack, string> = {
-  piedra: `${SHADING}
-    <g fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round">
-      <path d="M71 ${F1 - 3} q3 3 0 6 M71 ${F2 - 3} q3 3 0 6 M71 ${F3 - 3} q3 3 0 6"/>
-    </g>`,
-  papel: SHADING,
-  tijera: `${SHADING}
-    <path d="M71 ${F3 - 3} q3 3 0 6" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`,
-};
+/** Mano de apoyo: plana y de lado, con la palma hacia arriba. */
+const SUPPORT =
+  blob(`
+    <path d="M0 92 L50 91 Q56 91 58 94 L58 106 Q56 110 50 110 L0 110 Z"/>
+    <rect x="52" y="90" width="52" height="19" rx="9"/>
+    ${finger(92, 99, 58, 11)}`) +
+  blob(`<rect x="62" y="84" width="34" height="10" rx="5" transform="rotate(-6 64 89)"/>`, 4.5) +
+  creases('M100 99 H146 M122 96 v-2 M66 100 Q78 97 90 100');
 
-/** Puño de la manga: redondo, con una franja clara. */
-const cuff = (c: { x: number; y: number; w: number; h: number }, color: string) => `
-  <rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8" fill="${color}" stroke="${INK}" stroke-width="3.5"/>
-  <rect x="${c.x + c.w - 9}" y="${c.y + 5}" width="4" height="${c.h - 10}" rx="2" fill="#fff" opacity="0.45"/>`;
-
-/** Mano de apoyo: plana, de lado, con el pulgar asomando arriba. */
-const SUPPORT_PARTS = `
-  <rect x="20" y="88" width="56" height="15" rx="7.5"/>
-  <rect x="60" y="90" width="56" height="11" rx="5.5"/>
-  <circle cx="112" cy="95.5" r="6.5"/>
-  <ellipse cx="58" cy="88" rx="9" ry="5" transform="rotate(-20 58 88)"/>`;
+/** Puño de la manga en el color de cada jugador. */
+const cuff = (x: number, y: number, w: number, h: number, color: string) => `
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${color}" stroke="#111" stroke-width="3"/>
+  <rect x="${x + w - 8}" y="${y + 4}" width="3.5" height="${h - 8}" rx="1.75" fill="#fff" opacity="0.45"/>`;
 
 /** Una mano con sus tres formas; `data-shape` en el <svg> decide cuál se ve. */
 export function handSvg(side: 'me' | 'rival'): string {
   const sleeve = side === 'me' ? '#c95bc9' : '#e0245e';
   return `
-    <svg class="duel-hand duel-hand-${side}" viewBox="0 0 140 112" data-shape="piedra" aria-hidden="true">
+    <svg class="duel-hand duel-hand-${side}" viewBox="0 0 160 116" data-shape="piedra" aria-hidden="true">
       <defs>
         <filter id="hand-sh-${side}" x="-10%" y="-10%" width="130%" height="130%">
-          <feOffset in="SourceAlpha" dx="3" dy="3" result="o"/><feFlood flood-color="${INK}"/>
+          <feOffset in="SourceAlpha" dx="3" dy="3" result="o"/><feFlood flood-color="#111" flood-opacity="0.3"/>
           <feComposite in2="o" operator="in"/>
           <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
       <g filter="url(#hand-sh-${side})">
         <g class="support">
-          ${blob(SUPPORT_PARTS)}
-          <path d="M28 99 Q50 102 72 99" fill="none" stroke="${SHADE}" stroke-width="4" stroke-linecap="round"/>
-          ${cuff(CUFF_SUPPORT, sleeve)}
+          ${SUPPORT}
+          <path d="M6 106 H48" stroke="${SHADE}" stroke-width="4" stroke-linecap="round"/>
+          ${cuff(0, 88, 20, 26, sleeve)}
         </g>
         <g class="active">
           ${(Object.keys(PARTS) as Attack[])
-            .map((a) => `<g class="shape shape-${a}">${PARTS[a]}${DETAILS[a]}</g>`)
+            .map((a) => `<g class="shape shape-${a}">${PARTS[a]}</g>`)
             .join('')}
-          ${cuff(CUFF_ACTIVE, sleeve)}
+          <path d="M6 75 H50" stroke="${SHADE}" stroke-width="5" stroke-linecap="round"/>
+          ${cuff(0, 35, 20, 48, sleeve)}
         </g>
       </g>
     </svg>`;
