@@ -190,21 +190,21 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 /* Duelo de manos: golpean la palma tres veces y muestran su ataque. */
 .duel { width: 100%; max-width: 520px; padding: 14px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .duel-round { margin: 0; font-weight: 900; opacity: 0.6; }
-.duel-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; }
+.duel-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
 .duel-side { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: opacity 0.25s; }
 .duel-side figcaption { font-weight: 900; font-size: 14px; align-self: center; }
 .duel-side.is-loser { opacity: 0.4; }
 .duel-side[data-side=me] { align-items: flex-end; }
 .duel-side[data-side=rival] { align-items: flex-start; }
-.duel-hand { width: 100%; max-width: 220px; overflow: visible; }
+.duel-hand { width: 100%; max-width: 200px; overflow: visible; }
 .duel-hand-rival { transform: scaleX(-1); }
 .duel-hand .shape { display: none; }
 .duel-hand[data-shape=piedra] .shape-piedra,
 .duel-hand[data-shape=papel] .shape-papel,
 .duel-hand[data-shape=tijera] .shape-tijera { display: inline; }
 .duel-hand .active, .duel-hand .support { transform-box: view-box; }
-.duel-hand .active { transform-origin: 0 60px; }
-.duel-hand .support { transform-origin: 0 100px; }
+.duel-hand .active { transform-origin: 10px 62px; }
+.duel-hand .support { transform-origin: 10px 95px; }
 .duel.is-shaking .active { animation: bang var(--beat, 0.21s) ease-in-out 3; }
 .duel.is-shaking .support { animation: squash var(--beat, 0.21s) ease-in-out 3; }
 /* Al revelar, la mano se eleva y se estira hacia el rival. */
