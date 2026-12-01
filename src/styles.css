@@ -166,7 +166,6 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 .attack-btn img { width: 56px; height: 56px; object-fit: contain; }
 /* El papel es blanco: un contorno sutil lo hace visible sobre fondos claros. */
-.attack-btn img, .slot img, .round img, .pet-attacks img { filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)); }
 .attack-btn:hover:not(:disabled) { background: var(--purple-soft); }
 .attack-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
 .attack-btn:disabled { opacity: 0.3; cursor: default; }

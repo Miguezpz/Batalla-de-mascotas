@@ -1,7 +1,11 @@
 import type { Attack } from '../data/attacks';
 import type { PetId } from '../data/pets';
+import papel from '../assets/ataques/papel.svg';
+import piedra from '../assets/ataques/piedra.svg';
+import tijera from '../assets/ataques/tijera.svg';
 
-// Las imágenes viven una sola vez, dentro de la versión "Antes".
+// Las fotos y el mapa viven una sola vez, dentro de la versión "Antes".
+// Los íconos de ataque son propios de esta versión (src/assets/ataques).
 const R = '/antes/resources';
 
 const PHOTO_FILE: Record<PetId, string> = {
@@ -13,11 +17,13 @@ const PHOTO_FILE: Record<PetId, string> = {
   guero: encodeURIComponent('güero.jpg'),
 };
 
+const ATTACK_ICON: Record<Attack, string> = { piedra, papel, tijera };
+
 export const asset = {
   photo: (id: PetId) => `${R}/mascotas/${PHOTO_FILE[id]}`,
   head: (id: PetId) => `${R}/mascotas_canvas/jugador/h_${id}.jpg`,
   enemyHead: (id: PetId) => `${R}/mascotas_canvas/enemigo/h_${id}_enemigo.webp`,
-  attack: (a: Attack) => `${R}/ataques/${a === 'tijera' ? 'tijeras' : a}.webp`,
+  attack: (a: Attack) => ATTACK_ICON[a],
   map: `${R}/assets/mokemap_2.png`,
 };
 

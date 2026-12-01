@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><filter id="sh" x="-10%" y="-10%" width="130%" height="130%"><feOffset in="SourceAlpha" dx="3" dy="3" result="o"/><feFlood flood-color="#111"/><feComposite in2="o" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#sh)" stroke="#111" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M8 42 L13 25 L25 12 L41 10 L54 21 L57 40 L47 52 L20 54 Z" fill="#b8afa3"/>
+<path d="M13 25 L25 12 L41 10 L37 23 L21 28 Z" fill="#ddd6cb" stroke-width="0"/>
+<path d="M37 23 L54 21 L57 40 L47 52 L45 33 Z" fill="#978e82" stroke-width="0"/>
+<path d="M21 28 L37 23 L45 33 M37 23 L41 10 M21 28 L20 54" fill="none" stroke-width="2.5"/>
+<path d="M8 42 L13 25 L25 12 L41 10 L54 21 L57 40 L47 52 L20 54 Z" fill="none"/>
+<ellipse cx="25" cy="19" rx="3.5" ry="2" fill="#fff" stroke="none" transform="rotate(-35 25 19)"/>
+</g></svg>
