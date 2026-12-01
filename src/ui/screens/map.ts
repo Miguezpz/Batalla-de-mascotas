@@ -32,19 +32,19 @@ const PAD: { dir: Dir; label: string; symbol: string }[] = [
 export function mapScreen(scene: MapScene): Screen {
   return (root) => {
     root.append(html(`
-      <section class="screen map-screen">
-        <h1 class="title" tabindex="-1">${scene.heading}</h1>
-        <p class="hud" role="status"></p>
+      <section class="screen screen--wide map-screen">
+        <div class="map-bar">
+          <h1 class="map-title" tabindex="-1">${scene.heading}</h1>
+          <p class="hud" role="status"></p>
+          <button type="button" class="btn btn-small map-leave" data-leave>Salir</button>
+        </div>
         <div class="map-frame">
           <canvas class="map" aria-label="Mapa. Muévete con las flechas, WASD o la cruceta."></canvas>
         </div>
-        <div class="map-controls">
-          <div class="dpad">
-            ${PAD.map((p) => `<button type="button" class="dpad-btn dpad-${p.dir}" data-dir="${p.dir}" aria-label="${p.label}">${p.symbol}</button>`).join('')}
-          </div>
-          <p class="hint">Teclado: flechas o WASD</p>
-          <button type="button" class="btn btn-small" data-leave>Salir</button>
+        <div class="dpad">
+          ${PAD.map((p) => `<button type="button" class="dpad-btn dpad-${p.dir}" data-dir="${p.dir}" aria-label="${p.label}">${p.symbol}</button>`).join('')}
         </div>
+        <p class="hint map-hint">Muévete con las flechas o WASD</p>
       </section>`));
 
     const hud = $(root, '.hud');

@@ -276,13 +276,40 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 
 /* ---------- Mapa ---------- */
-.hud { margin: 0; font-weight: 800; background: var(--ink); color: var(--bg); padding: 4px 14px; border-radius: 14px; text-align: center; }
-.map-frame { width: 100%; max-width: 600px; padding: 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+/*
+ * El mapa se dimensiona por el alto disponible: --map-chrome es todo lo que
+ * no es mapa (encabezado, márgenes, barra, cruceta). Su ancho sale de 600:445.
+ */
+.map-screen {
+  --map-chrome: 400px;
+  --map-w: min(100%, calc((100dvh - var(--map-chrome)) * 600 / 445));
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bar' 'map' 'pad';
+  grid-template-rows: auto auto 1fr; justify-items: center; gap: var(--space-3);
+  min-height: calc(100dvh - var(--header-h) - var(--space-2) - var(--space-3));
+}
+/* En celular el mapa va casi de orilla a orilla. */
+#app:has(.map-screen) { padding: var(--space-2) 6px var(--space-3); }
+.map-bar { padding-inline: 10px; }
+.map-bar {
+  grid-area: bar; width: var(--map-w); display: grid; grid-template-columns: 1fr auto;
+  grid-template-areas: 'title leave' 'hud hud'; align-items: center; gap: var(--space-2) var(--space-3);
+}
+.map-title { grid-area: title; margin: 0; font-size: 20px; font-weight: 900; line-height: 1.15; outline: none; }
+.hud {
+  grid-area: hud; margin: 0; font-weight: 800; font-size: 14px; background: var(--ink); color: var(--bg);
+  padding: 4px 14px; border-radius: 14px; text-align: center;
+}
+.map-leave { grid-area: leave; }
+.map-frame {
+  grid-area: map; width: var(--map-w);
+  padding: 4px; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow);
+}
 .map { display: block; width: 100%; aspect-ratio: 600 / 445; border-radius: 12px; touch-action: none; }
-.map-controls { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.map-hint { grid-area: hint; display: none; }
+
 .dpad {
-  display: grid; grid-template-areas: '. up .' 'left . right' '. down .';
-  grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(3, 62px); gap: 6px;
+  grid-area: pad; align-self: center; display: grid; grid-template-areas: '. up .' 'left . right' '. down .';
+  grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); gap: 6px;
 }
 .dpad-btn {
   font-size: 22px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none;
@@ -290,7 +317,45 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 .dpad-btn.is-pressed { background: var(--purple); color: #fff; transform: translate(2px, 2px); box-shadow: none; }
 .dpad-up { grid-area: up; } .dpad-down { grid-area: down; } .dpad-left { grid-area: left; } .dpad-right { grid-area: right; }
-@media (hover: hover) and (pointer: fine) { .dpad { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); } }
+
+/* Con mouse y teclado: sin cruceta, con la pista de teclas; el mapa gana ese alto. */
+@media (hover: hover) and (pointer: fine) {
+  .map-screen { --map-chrome: 230px; grid-template-areas: 'bar' 'map' 'hint'; grid-template-rows: auto; min-height: 0; }
+  .dpad { display: none; }
+  .map-hint { display: block; }
+}
+
+@media (min-width: 640px) {
+  .map-bar { grid-template-columns: auto 1fr auto; grid-template-areas: 'title hud leave'; }
+  .hud { justify-self: center; }
+}
+
+@media (min-width: 640px) {
+  #app:has(.map-screen) { padding-inline: var(--gutter); }
+  .map-bar { padding-inline: 0; }
+}
+
+@media (min-width: 1024px) {
+  .map-title { font-size: 24px; }
+  .hud { font-size: 16px; padding: 6px 18px; }
+  .map-frame { padding: 6px; }
+}
+
+/* Celular horizontal: layout de consola (cruceta | mapa | barra) y sin encabezado. */
+@media (max-height: 560px) and (orientation: landscape) {
+  body:has(.map-screen) .app-header { display: none; }
+  #app:has(.map-screen) { min-height: 100dvh; padding: var(--space-2) var(--gutter); }
+  .map-screen {
+    --map-chrome: 32px; min-height: 0; grid-template-rows: auto;
+    grid-template-columns: auto minmax(0, 1fr) 150px; grid-template-areas: 'pad map bar';
+    align-items: center; align-content: center;
+  }
+  .map-bar { width: 100%; grid-template-columns: 1fr; grid-template-areas: 'title' 'hud' 'leave'; justify-items: center; text-align: center; }
+  .map-title { font-size: 16px; }
+  .hud { font-size: 13px; }
+  .dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+  .map-hint { display: none !important; }
+}
 
 /* ---------- Combate ---------- */
 .versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: 100%; }
