@@ -7,7 +7,9 @@ export class OnlineClient {
 
   constructor(onMessage: (msg: ServerMessage) => void, onDisconnect: () => void) {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    this.ws = new WebSocket(`${proto}://${location.host}/ws`);
+    // En hosting estático (Netlify) se puede apuntar a un servidor aparte con VITE_WS_URL.
+    const url = import.meta.env.VITE_WS_URL ?? `${proto}://${location.host}/ws`;
+    this.ws = new WebSocket(url);
     this.ws.addEventListener('message', (e) => onMessage(JSON.parse(String(e.data)) as ServerMessage));
     this.ws.addEventListener('close', () => {
       if (!this.closedByUs) onDisconnect();

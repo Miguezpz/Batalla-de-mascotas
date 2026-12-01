@@ -1,0 +1,7 @@
+# Netlify compila con Vite y publica dist/ (Vite 8 necesita Node 20.19+).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
