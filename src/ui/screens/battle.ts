@@ -1,5 +1,6 @@
 import { $, html, renderActions, type Action, type Screen } from '../router';
 import { asset, ATTACK_LABEL } from '../assets';
+import { handSvg } from '../hands';
 import type { Attack } from '../../data/attacks';
 import type { Pet } from '../../data/pets';
 import type { BattleResult, Outcome } from '../../game/combat';
@@ -18,6 +19,11 @@ export interface BattleOptions {
 
 const MARK: Record<Outcome, string> = { win: '🏆', lose: '💀', tie: '🤝' };
 const OUTCOME_TEXT: Record<Outcome, string> = { win: 'Ganas la ronda', lose: 'Pierdes la ronda', tie: 'Empate' };
+const CHANT = ['Piedra…', 'papel…', '¡o tijera!'] as const;
+/** Duración de cada golpe de la mano contra la palma (ms). */
+const BEAT = 320;
+/** Tiempo que se queda visible el resultado de cada ronda (ms). */
+const HOLD = 1000;
 
 export function battleScreen(opts: BattleOptions): Screen {
   return (root) => {
@@ -59,6 +65,15 @@ export function battleScreen(opts: BattleOptions): Screen {
         </div>
 
         <p class="notice-line" role="status"></p>
+        <div class="card duel" hidden style="--beat: ${BEAT}ms">
+          <p class="duel-round"></p>
+          <div class="duel-hands">
+            <figure class="duel-side" data-side="me">${handSvg('me')}<figcaption>${me.pet.name}</figcaption></figure>
+            <figure class="duel-side" data-side="rival">${handSvg('rival')}<figcaption>${rival.pet.name}</figcaption></figure>
+          </div>
+          <p class="duel-chant" aria-hidden="true"></p>
+          <button type="button" class="btn skip" data-skip>Saltar animación</button>
+        </div>
         <ol class="rounds" hidden aria-label="Rondas"></ol>
         <div class="result" hidden>
           <p class="result-text" role="status"></p>
@@ -118,19 +133,77 @@ export function battleScreen(opts: BattleOptions): Screen {
       picker.hidden = true;
       roundsList.hidden = false;
 
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const delay = reduced ? 120 : 650;
+      const duel = $(root, '.duel');
+      const duelRound = $(duel, '.duel-round');
+      const chant = $(duel, '.duel-chant');
+      const skipBtn = $(duel, '[data-skip]') as HTMLButtonElement;
+      const sides = { me: $(duel, '[data-side=me]'), rival: $(duel, '[data-side=rival]') };
+      const hands = { me: $(sides.me, 'svg'), rival: $(sides.rival, 'svg') };
+
+      // Con "Saltar" (o movimiento reducido) las rondas salen casi de golpe.
+      let skip = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let wake: (() => void) | null = null;
+      const sleep = (ms: number) =>
+        skip
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              const done = () => {
+                clearTimeout(timer);
+                wake = null;
+                resolve();
+              };
+              const timer = setTimeout(done, ms);
+              wake = done;
+            });
+      const restart = (el: Element, cls: string) => {
+        el.classList.remove(cls);
+        void (el as HTMLElement).offsetWidth; // reinicia la animación CSS
+        el.classList.add(cls);
+      };
+      skipBtn.hidden = skip;
+      skipBtn.addEventListener('click', () => {
+        skip = true;
+        skipBtn.hidden = true;
+        duel.classList.remove('is-shaking');
+        wake?.();
+      });
+      duel.hidden = false;
+
       let wins = 0;
       let losses = 0;
 
       for (let i = 0; i < order.length; i++) {
-        await new Promise((r) => setTimeout(r, delay));
-        if (!alive) return;
         const outcome = result.rounds[i]!;
-        if (outcome === 'win') wins++;
-        if (outcome === 'lose') losses++;
         const mine = order[i]!;
         const theirs = rivalOrder[i]!;
+        duelRound.textContent = `Ronda ${i + 1} de ${order.length}`;
+
+        // Las dos manos en puño golpean la palma: piedra… papel… ¡o tijera!
+        if (!skip) {
+          hands.me.dataset.shape = hands.rival.dataset.shape = 'piedra';
+          sides.me.classList.remove('is-loser');
+          sides.rival.classList.remove('is-loser');
+          duel.classList.remove('is-revealed');
+          restart(duel, 'is-shaking');
+          for (const word of CHANT) {
+            chant.textContent = word;
+            restart(chant, 'beat');
+            await sleep(BEAT);
+            if (!alive) return;
+          }
+          duel.classList.remove('is-shaking');
+        }
+
+        // Al tercer golpe cada mano muestra su ataque.
+        hands.me.dataset.shape = mine;
+        hands.rival.dataset.shape = theirs;
+        sides.me.classList.toggle('is-loser', outcome === 'lose');
+        sides.rival.classList.toggle('is-loser', outcome === 'win');
+        if (!skip) restart(duel, 'is-revealed');
+        chant.textContent = `${MARK[outcome]} ${OUTCOME_TEXT[outcome]}`;
+
+        if (outcome === 'win') wins++;
+        if (outcome === 'lose') losses++;
         roundsList.append(html(`
           <li class="round round-${outcome}">
             <span class="round-n">${i + 1}</span>
@@ -141,17 +214,19 @@ export function battleScreen(opts: BattleOptions): Screen {
           </li>`));
         $(root, '[data-score=me]').textContent = `🏆 ${wins}`;
         $(root, '[data-score=rival]').textContent = `💀 ${losses}`;
+
+        await (skip ? new Promise((r) => setTimeout(r, 120)) : sleep(HOLD));
+        if (!alive) return;
       }
 
-      await new Promise((r) => setTimeout(r, delay / 2));
-      if (!alive) return;
+      skipBtn.hidden = true;
       const end = opts.finish(result);
       resultBox.hidden = false;
       resultBox.classList.add(`result-${result.outcome}`);
       $(root, '.result-text').textContent = end.message;
       renderActions($(root, '.actions'), end.actions);
       ($(root, '.actions').firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
-      resultBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      resultBox.scrollIntoView({ behavior: skip ? 'auto' : 'smooth', block: 'nearest' });
     });
 
     paint();

@@ -165,7 +165,6 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
   transition: transform 0.08s, background 0.15s;
 }
 .attack-btn img { width: 56px; height: 56px; object-fit: contain; }
-/* El papel es blanco: un contorno sutil lo hace visible sobre fondos claros. */
 .attack-btn:hover:not(:disabled) { background: var(--purple-soft); }
 .attack-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
 .attack-btn:disabled { opacity: 0.3; cursor: default; }
@@ -187,6 +186,37 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 
 .result { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: pop 0.35s ease-out; }
 .result-text { margin: 0; font-size: clamp(26px, 7vw, 40px); font-weight: 900; text-align: center; }
+
+/* Duelo de manos: golpean la palma tres veces y muestran su ataque. */
+.duel { width: 100%; max-width: 520px; padding: 14px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.duel-round { margin: 0; font-weight: 900; opacity: 0.6; }
+.duel-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; }
+.duel-side { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: opacity 0.25s; }
+.duel-side figcaption { font-weight: 900; font-size: 14px; align-self: center; }
+.duel-side.is-loser { opacity: 0.4; }
+.duel-side[data-side=me] { align-items: flex-end; }
+.duel-side[data-side=rival] { align-items: flex-start; }
+.duel-hand { width: 100%; max-width: 200px; overflow: visible; }
+.duel-hand-rival { transform: scaleX(-1); }
+.duel-hand .shape { display: none; }
+.duel-hand[data-shape=piedra] .shape-piedra,
+.duel-hand[data-shape=papel] .shape-papel,
+.duel-hand[data-shape=tijera] .shape-tijera { display: inline; }
+.duel-hand .active, .duel-hand .support { transform-box: view-box; }
+.duel-hand .active { transform-origin: 10px 62px; }
+.duel-hand .support { transform-origin: 10px 95px; }
+.duel.is-shaking .active { animation: bang var(--beat, 0.3s) ease-in-out 3; }
+.duel.is-shaking .support { animation: squash var(--beat, 0.3s) ease-in-out 3; }
+.duel.is-revealed .active { animation: reveal 0.3s ease-out; }
+@keyframes bang {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  45% { transform: translateY(-26px) rotate(-10deg); }
+}
+@keyframes squash { 0%, 80% { transform: none; } 92% { transform: translateY(2px) scaleY(0.92); } }
+@keyframes reveal { 0% { transform: translateY(-10px) scale(1.08); } 100% { transform: none; } }
+.duel-chant { margin: 0; min-height: 1.5em; font-size: clamp(20px, 5vw, 26px); font-weight: 900; text-align: center; }
+.duel-chant.beat { animation: pop 0.2s ease-out; }
+.skip { font-size: 14px; padding: 4px 14px; }
 
 /* ---------- Avisos y multijugador ---------- */
 .notice-card { padding: 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; max-width: 460px; }
