@@ -205,17 +205,22 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 .duel-hand .active, .duel-hand .support { transform-box: view-box; }
 .duel-hand .active { transform-origin: 10px 62px; }
 .duel-hand .support { transform-origin: 10px 95px; }
-.duel.is-shaking .active { animation: bang var(--beat, 0.3s) ease-in-out 3; }
-.duel.is-shaking .support { animation: squash var(--beat, 0.3s) ease-in-out 3; }
-.duel.is-revealed .active { animation: reveal 0.3s ease-out; }
+.duel.is-shaking .active { animation: bang var(--beat, 0.21s) ease-in-out 3; }
+.duel.is-shaking .support { animation: squash var(--beat, 0.21s) ease-in-out 3; }
+/* Al revelar, la mano se eleva y se estira hacia el rival. */
+.duel.is-revealed .active { transform: translate(12px, -12px); animation: reveal 0.22s ease-out; }
 @keyframes bang {
   0%, 100% { transform: translateY(0) rotate(0); }
   45% { transform: translateY(-26px) rotate(-10deg); }
 }
 @keyframes squash { 0%, 80% { transform: none; } 92% { transform: translateY(2px) scaleY(0.92); } }
-@keyframes reveal { 0% { transform: translateY(-10px) scale(1.08); } 100% { transform: none; } }
+@keyframes reveal {
+  0% { transform: none; }
+  65% { transform: translate(16px, -15px) scale(1.06); }
+  100% { transform: translate(12px, -12px); }
+}
 .duel-chant { margin: 0; min-height: 1.5em; font-size: clamp(20px, 5vw, 26px); font-weight: 900; text-align: center; }
-.duel-chant.beat { animation: pop 0.2s ease-out; }
+.duel-chant.beat { animation: pop 0.15s ease-out; }
 .skip { font-size: 14px; padding: 4px 14px; }
 
 /* ---------- Avisos y multijugador ---------- */

@@ -21,9 +21,9 @@ const MARK: Record<Outcome, string> = { win: '🏆', lose: '💀', tie: '🤝' }
 const OUTCOME_TEXT: Record<Outcome, string> = { win: 'Ganas la ronda', lose: 'Pierdes la ronda', tie: 'Empate' };
 const CHANT = ['Piedra…', 'papel…', '¡o tijera!'] as const;
 /** Duración de cada golpe de la mano contra la palma (ms). */
-const BEAT = 320;
+const BEAT = 210;
 /** Tiempo que se queda visible el resultado de cada ronda (ms). */
-const HOLD = 1000;
+const HOLD = 750;
 
 export function battleScreen(opts: BattleOptions): Screen {
   return (root) => {
@@ -199,7 +199,8 @@ export function battleScreen(opts: BattleOptions): Screen {
         hands.rival.dataset.shape = theirs;
         sides.me.classList.toggle('is-loser', outcome === 'lose');
         sides.rival.classList.toggle('is-loser', outcome === 'win');
-        if (!skip) restart(duel, 'is-revealed');
+        if (skip) duel.classList.add('is-revealed');
+        else restart(duel, 'is-revealed');
         chant.textContent = `${MARK[outcome]} ${OUTCOME_TEXT[outcome]}`;
 
         if (outcome === 'win') wins++;
