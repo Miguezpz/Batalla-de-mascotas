@@ -86,7 +86,7 @@ function connect(myId: PetId, first: ClientMessage, goMenu: () => void): void {
     })),
   );
 
-  show(noticeScreen({ title: 'Conectando…', spinner: true, actions: [{ label: 'Cancelar', run: backToLobby }] }));
+  show(noticeScreen({ title: 'Conectando…', text: 'Si el servidor estaba dormido, puede tardar hasta un minuto.', spinner: true, actions: [{ label: 'Cancelar', run: backToLobby }] }));
   client.ready().then(() => client.send(first)).catch(() => {
     /* el aviso de desconexión ya se muestra */
   });

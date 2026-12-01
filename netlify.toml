@@ -5,3 +5,5 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Servidor del multijugador en Render (ver render.yaml).
+  VITE_WS_URL = "wss://batalla-de-mascotas.onrender.com/ws"

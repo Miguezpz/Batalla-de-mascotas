@@ -1,0 +1,13 @@
+# Servidor del multijugador (Express + ws) en Render.
+# En Render: New → Blueprint → elegir este repositorio.
+services:
+  - type: web
+    name: batalla-de-mascotas
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
