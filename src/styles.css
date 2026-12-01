@@ -358,53 +358,126 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 
 /* ---------- Combate ---------- */
-.versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: 100%; }
-.fighter { margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.fighter img { width: 100%; max-width: 220px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); }
-.fighter figcaption { font-weight: 900; font-size: 18px; display: flex; align-items: center; gap: 6px; }
+/*
+ * Celular/tablet: marcador compacto arriba y un escenario (.stage) donde se
+ * turnan la elección de ataques, el duelo y el resultado.
+ * Desktop: tres columnas (tu mascota | escenario | rival).
+ */
+.battle { gap: var(--space-3); }
+.battle .title { font-size: 22px; padding: 2px 16px; }
+
+.versus {
+  position: sticky; top: 0; z-index: 5; width: 100%; padding: var(--space-2) 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2);
+  background: var(--dots), var(--bg);
+}
+.fighter {
+  margin: 0; padding: 6px 8px; min-width: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'img name' 'img score';
+  align-items: center; column-gap: var(--space-2);
+}
+.fighter[data-side=rival] { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name img' 'score img'; text-align: right; }
+.fighter img {
+  grid-area: img; width: 48px; height: 48px; object-fit: cover;
+  border-radius: 50%; border: 2px solid var(--ink);
+}
+.fighter figcaption {
+  grid-area: name; min-width: 0; font-weight: 900; font-size: 15px; line-height: 1.2;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px;
+}
+.fighter[data-side=rival] figcaption { justify-content: flex-end; }
 .tag { font-size: 12px; background: var(--purple); color: #fff; border-radius: 999px; padding: 2px 8px; }
 .tag-rival { background: var(--lose); }
-.score { font-size: 22px; font-weight: 900; }
-.vs { font-size: 26px; font-weight: 900; background: var(--ink); color: var(--bg); border-radius: 50%; width: 56px; height: 56px; display: grid; place-items: center; }
+.score { grid-area: score; font-size: 17px; font-weight: 900; }
+.vs {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 14px; font-weight: 900; background: var(--ink); color: var(--bg);
+}
 
-.picker { width: 100%; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+
+.picker { width: 100%; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.picker .subtitle { font-size: 17px; }
 .picker.locked { opacity: 0.7; }
-.slots { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.slots { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-2); }
 .slot {
-  width: 56px; height: 56px; border: 3px dashed var(--ink); border-radius: 14px;
+  width: 44px; height: 44px; border: 3px dashed var(--ink); border-radius: 12px;
   display: grid; place-items: center; font-weight: 900; opacity: 0.6;
 }
 .slot.filled { border-style: solid; opacity: 1; background: #fff; animation: pop 0.2s ease-out; }
-.slot img { width: 40px; height: 40px; object-fit: contain; }
-.attack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
+.slot img { width: 32px; height: 32px; object-fit: contain; }
+.attack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); width: 100%; }
 .attack-btn {
-  font: inherit; font-weight: 800; cursor: pointer; padding: 10px 6px;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; padding: 8px 4px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
   background: #fff; border: 3px solid var(--ink); border-radius: 14px; box-shadow: var(--shadow-sm);
   transition: transform 0.08s, background 0.15s;
 }
-.attack-btn img { width: 56px; height: 56px; object-fit: contain; }
+.attack-btn img { width: 40px; height: 40px; object-fit: contain; }
 .attack-btn:hover:not(:disabled) { background: var(--purple-soft); }
 .attack-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
 .attack-btn:disabled { opacity: 0.3; cursor: default; }
+.picker-actions { width: 100%; flex-wrap: nowrap; }
+.picker-actions .btn { flex: 1 1 0; max-width: 220px; min-height: 48px; }
 
 .notice-line { margin: 0; min-height: 1.4em; font-weight: 800; text-align: center; }
+.notice-line:empty { display: none; }
 
-.rounds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 380px; }
+/* Rondas: chips de 2 en 2 en celular, las 4 en fila desde tablet. */
+.rounds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2); width: 100%; max-width: 560px; }
 .round {
-  display: grid; grid-template-columns: 30px 1fr 44px 1fr; align-items: center; justify-items: center;
-  padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
+  display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; justify-items: center; gap: 2px;
+  padding: 4px 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px;
   box-shadow: var(--shadow-sm); animation: pop 0.3s ease-out;
 }
-.round img { width: 44px; height: 44px; object-fit: contain; }
-.round-n { font-weight: 900; opacity: 0.6; }
-.round-mark { font-size: 24px; }
+.round img { width: 30px; height: 30px; object-fit: contain; }
+.round-n { font-size: 13px; font-weight: 900; opacity: 0.6; }
+.round-mark { font-size: 18px; }
 .round-win { border-color: var(--win); background: #e6f7e9; }
 .round-lose { border-color: var(--lose); background: #fde8ee; }
 @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
 
-.result { display: flex; flex-direction: column; align-items: center; gap: 14px; animation: pop 0.35s ease-out; }
-.result-text { margin: 0; font-size: clamp(26px, 7vw, 40px); font-weight: 900; text-align: center; }
+.result { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); animation: pop 0.35s ease-out; }
+/* Al terminar, en celular y tablet el resultado toma el lugar del duelo (las rondas ya lo resumen). */
+.stage.is-done .duel { display: none; }
+.stage.is-done .result { order: -1; }
+.result-text { margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: 900; text-align: center; }
+
+@media (min-width: 640px) {
+  .fighter img { width: 64px; height: 64px; }
+  .fighter figcaption { font-size: 17px; }
+  .score { font-size: 20px; }
+  .vs { width: 44px; height: 44px; font-size: 17px; }
+  .rounds { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .battle {
+    display: grid; grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) minmax(200px, 250px);
+    grid-template-areas: 'title title title' 'me stage rival'; align-items: start; gap: var(--space-4) var(--space-5);
+  }
+  .battle .title { grid-area: title; justify-self: center; font-size: var(--fs-title); padding: 6px 18px; }
+  .versus { display: contents; }
+  .vs { display: none; }
+  .fighter, .fighter[data-side=rival] {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; text-align: center;
+  }
+  .fighter[data-side=me] { grid-area: me; }
+  .fighter[data-side=rival] { grid-area: rival; }
+  .fighter img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
+  .fighter figcaption, .fighter[data-side=rival] figcaption { justify-content: center; font-size: 20px; }
+  .score { font-size: 26px; }
+  .stage { grid-area: stage; }
+  .stage.is-done .duel { display: flex; }
+  .stage.is-done .result { order: 0; }
+  .picker { padding: 18px; gap: var(--space-4); }
+  .picker .subtitle { font-size: 20px; }
+  .slot { width: 56px; height: 56px; }
+  .slot img { width: 40px; height: 40px; }
+  .attack-btn { font-size: 16px; padding: 10px 6px; }
+  .attack-btn img { width: 56px; height: 56px; }
+  .round img { width: 32px; height: 32px; }
+}
 
 /* Duelo de manos: golpean la palma tres veces y muestran su ataque. */
 .duel { width: 100%; max-width: 520px; padding: 14px 12px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -457,8 +530,6 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 
 /* ---------- Celular ---------- */
-@media (max-width: 560px) {
-  .attack-grid { grid-template-columns: repeat(2, 1fr); }
   .vs { width: 40px; height: 40px; font-size: 18px; }
   .fighter figcaption { font-size: 15px; flex-direction: column; gap: 2px; }
   .slot { width: 48px; height: 48px; }

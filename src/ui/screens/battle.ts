@@ -31,53 +31,55 @@ export function battleScreen(opts: BattleOptions): Screen {
     const total = me.pet.attacks.length;
 
     root.append(html(`
-      <section class="screen battle">
+      <section class="screen screen--wide battle">
         <h1 class="title" tabindex="-1">¡Combate!</h1>
         <div class="versus">
-          <figure class="card fighter">
+          <figure class="card fighter" data-side="me">
             <img src="${asset.photo(me.pet.id)}" alt="">
             <figcaption><span class="tag">${me.label}</span> ${me.pet.name}</figcaption>
             <output class="score" data-score="me">🏆 0</output>
           </figure>
           <div class="vs" aria-hidden="true">VS</div>
-          <figure class="card fighter">
+          <figure class="card fighter" data-side="rival">
             <img src="${asset.photo(rival.pet.id)}" alt="">
             <figcaption><span class="tag tag-rival">${rival.label}</span> ${rival.pet.name}</figcaption>
             <output class="score" data-score="rival">💀 0</output>
           </figure>
         </div>
 
-        <div class="card picker">
-          <h2 class="subtitle">Elige el orden de tus ${total} ataques</h2>
-          <ol class="slots" aria-label="Orden elegido">
-            ${Array.from({ length: total }, (_, i) => `<li class="slot" data-slot="${i}"><span>${i + 1}</span></li>`).join('')}
-          </ol>
-          <div class="attack-grid">
-            ${me.pet.attacks.map((a, i) => `
-              <button type="button" class="attack-btn" data-index="${i}" data-attack="${a}">
-                <img src="${asset.attack(a)}" alt=""><span>${ATTACK_LABEL[a]}</span>
-              </button>`).join('')}
+        <div class="stage">
+          <div class="card picker">
+            <h2 class="subtitle">Elige el orden de tus ${total} ataques</h2>
+            <ol class="slots" aria-label="Orden elegido">
+              ${Array.from({ length: total }, (_, i) => `<li class="slot" data-slot="${i}"><span>${i + 1}</span></li>`).join('')}
+            </ol>
+            <div class="attack-grid">
+              ${me.pet.attacks.map((a, i) => `
+                <button type="button" class="attack-btn" data-index="${i}" data-attack="${a}">
+                  <img src="${asset.attack(a)}" alt=""><span>${ATTACK_LABEL[a]}</span>
+                </button>`).join('')}
+            </div>
+            <div class="row picker-actions">
+              <button type="button" class="btn" data-undo disabled>Deshacer</button>
+              <button type="button" class="btn btn-primary" data-fight disabled>¡Pelear!</button>
+            </div>
           </div>
-          <div class="row">
-            <button type="button" class="btn" data-undo disabled>Deshacer</button>
-            <button type="button" class="btn btn-primary" data-fight disabled>¡Pelear!</button>
-          </div>
-        </div>
 
-        <p class="notice-line" role="status"></p>
-        <div class="card duel" hidden style="--beat: ${BEAT}ms">
-          <p class="duel-round"></p>
-          <div class="duel-hands">
-            <figure class="duel-side" data-side="me">${handSvg('me')}<figcaption>${me.pet.name}</figcaption></figure>
-            <figure class="duel-side" data-side="rival">${handSvg('rival')}<figcaption>${rival.pet.name}</figcaption></figure>
+          <p class="notice-line" role="status"></p>
+          <div class="card duel" hidden style="--beat: ${BEAT}ms">
+            <p class="duel-round"></p>
+            <div class="duel-hands">
+              <figure class="duel-side" data-side="me">${handSvg('me')}<figcaption>${me.pet.name}</figcaption></figure>
+              <figure class="duel-side" data-side="rival">${handSvg('rival')}<figcaption>${rival.pet.name}</figcaption></figure>
+            </div>
+            <p class="duel-chant" aria-hidden="true"></p>
+            <button type="button" class="btn skip" data-skip>Saltar animación</button>
           </div>
-          <p class="duel-chant" aria-hidden="true"></p>
-          <button type="button" class="btn skip" data-skip>Saltar animación</button>
-        </div>
-        <ol class="rounds" hidden aria-label="Rondas"></ol>
-        <div class="result" hidden>
-          <p class="result-text" role="status"></p>
-          <div class="row actions"></div>
+          <ol class="rounds" hidden aria-label="Rondas"></ol>
+          <div class="result" hidden>
+            <p class="result-text" role="status"></p>
+            <div class="row actions"></div>
+          </div>
         </div>
       </section>`));
 
@@ -224,6 +226,7 @@ export function battleScreen(opts: BattleOptions): Screen {
       const end = opts.finish(result);
       resultBox.hidden = false;
       resultBox.classList.add(`result-${result.outcome}`);
+      $(root, '.stage').classList.add('is-done');
       $(root, '.result-text').textContent = end.message;
       renderActions($(root, '.actions'), end.actions);
       ($(root, '.actions').firstElementChild as HTMLElement | null)?.focus({ preventScroll: true });
