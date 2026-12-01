@@ -21,7 +21,7 @@ export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => v
                 </span>
               </label>`).join('')}
           </fieldset>
-          <div class="row">
+          <div class="action-bar">
             <button type="button" class="btn" data-back>← Menú</button>
             <button type="submit" class="btn btn-primary" disabled>Seleccionar</button>
           </div>

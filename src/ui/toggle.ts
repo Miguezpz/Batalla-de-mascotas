@@ -1,4 +1,4 @@
-/** Botón fijo para cambiar entre la versión original (Antes) y esta (Ahora). */
+/** Botón del encabezado para cambiar entre la versión original (Antes) y esta (Ahora). */
 export function mountEraToggle(container: HTMLElement): void {
   container.innerHTML = `
     <nav class="era-toggle" aria-label="Versión del juego">
