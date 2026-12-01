@@ -78,16 +78,29 @@ function connect(myId: PetId, first: ClientMessage, goMenu: () => void): void {
     lobby(myId, goMenu);
   };
 
+  let connected = false;
   const client = new OnlineClient(onMessage, () =>
-    show(noticeScreen({
-      title: 'Se perdió la conexión',
-      text: '¿Está corriendo el servidor del juego? (npm run dev)',
-      actions: [{ label: 'Volver al menú', primary: true, run: goMenu }],
-    })),
+    show(noticeScreen(connected
+      ? {
+          title: 'Se perdió la conexión',
+          text: 'La partida se cortó. Puedes volver a buscar rival.',
+          actions: [{ label: 'Volver al menú', primary: true, run: goMenu }],
+        }
+      : {
+          title: 'El multijugador no está disponible',
+          text: 'El servidor del juego no respondió. Mientras tanto puedes jugar la Campaña o un combate Aleatorio.',
+          actions: [
+            { label: 'Volver al menú', primary: true, run: goMenu },
+            { label: 'Reintentar', run: backToLobby },
+          ],
+        })),
   );
 
   show(noticeScreen({ title: 'Conectando…', text: 'Si el servidor estaba dormido, puede tardar hasta un minuto.', spinner: true, actions: [{ label: 'Cancelar', run: backToLobby }] }));
-  client.ready().then(() => client.send(first)).catch(() => {
+  client.ready().then(() => {
+    connected = true;
+    client.send(first);
+  }).catch(() => {
     /* el aviso de desconexión ya se muestra */
   });
 
