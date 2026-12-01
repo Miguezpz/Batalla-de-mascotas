@@ -149,17 +149,17 @@ class Mascotas {
 
 //Mascotas
 let peluchin = new Mascotas(
-    "Peluchin", "./resources/mascotas/peluchin.jpg", "peluchin_id", "/resources/mascotas_canvas/jugador/h_peluchin.jpg", '/resources/mascotas_canvas/enemigo/h_peluchin_enemigo.webp');
+    "Peluchin", "./resources/mascotas/peluchin.jpg", "peluchin_id", "./resources/mascotas_canvas/jugador/h_peluchin.jpg", './resources/mascotas_canvas/enemigo/h_peluchin_enemigo.webp');
 let sazu = new Mascotas(
-    "Sazu", "./resources/mascotas/sazu.jpg", "sazu_id", "/resources/mascotas_canvas/jugador/h_sazu.jpg", '/resources/mascotas_canvas/enemigo/h_sazu_enemigo.webp');
+    "Sazu", "./resources/mascotas/sazu.jpg", "sazu_id", "./resources/mascotas_canvas/jugador/h_sazu.jpg", './resources/mascotas_canvas/enemigo/h_sazu_enemigo.webp');
 let aren = new Mascotas(
-    "Aren", "./resources/mascotas/aren.png", "aren_id", "/resources/mascotas_canvas/jugador/h_aren.jpg", '/resources/mascotas_canvas/enemigo/h_aren_enemigo.webp');
+    "Aren", "./resources/mascotas/aren.png", "aren_id", "./resources/mascotas_canvas/jugador/h_aren.jpg", './resources/mascotas_canvas/enemigo/h_aren_enemigo.webp');
 let luna = new Mascotas(
-    "Luna", "./resources/mascotas/luna.jpg", "luna_id", "/resources/mascotas_canvas/jugador/h_luna.jpg", '/resources/mascotas_canvas/enemigo/h_luna_enemigo.webp');
+    "Luna", "./resources/mascotas/luna.jpg", "luna_id", "./resources/mascotas_canvas/jugador/h_luna.jpg", './resources/mascotas_canvas/enemigo/h_luna_enemigo.webp');
 let oreo = new Mascotas(
-    "Oreo", "./resources/mascotas/oreo.jpg", "oreo_id", "/resources/mascotas_canvas/jugador/h_oreo.jpg", '/resources/mascotas_canvas/enemigo/h_oreo_enemigo.webp');
+    "Oreo", "./resources/mascotas/oreo.jpg", "oreo_id", "./resources/mascotas_canvas/jugador/h_oreo.jpg", './resources/mascotas_canvas/enemigo/h_oreo_enemigo.webp');
 let guero = new Mascotas(
-    "Güero", "./resources/mascotas/güero.jpg", "guero_id", "/resources/mascotas_canvas/jugador/h_guero.jpg", '/resources/mascotas_canvas/enemigo/h_guero_enemigo.webp');
+    "Güero", "./resources/mascotas/güero.jpg", "guero_id", "./resources/mascotas_canvas/jugador/h_guero.jpg", './resources/mascotas_canvas/enemigo/h_guero_enemigo.webp');
     
 mascotas.push(peluchin,sazu,aren,luna,oreo,guero);
 
