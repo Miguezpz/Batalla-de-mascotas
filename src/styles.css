@@ -113,7 +113,11 @@ img { display: block; }
   padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
   background: var(--dots), var(--bg); border-top: 3px solid var(--ink);
 }
-.action-bar > .btn { flex: 1 1 0; max-width: 240px; min-height: 48px; }
+.action-bar > .btn {
+  flex: 0 0 auto; min-height: 48px; padding-inline: 18px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.action-bar > .btn-primary { flex: 1 1 auto; max-width: 340px; }
 @media (min-width: 1024px) {
   .action-bar { position: static; margin-inline: 0; padding: 0; background: none; border: 0; }
   .action-bar > .btn { flex: 0 0 auto; }
@@ -220,16 +224,16 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 }
 
 /* ---------- Elegir mascota ---------- */
-.pet-form { display: flex; flex-direction: column; gap: 20px; width: 100%; }
-.pet-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pet-form { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; }
+.pet-grid { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
 .pet-card {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
   cursor: pointer; transition: transform 0.12s, background 0.15s;
 }
-.pet-card > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); }
-.pet-name { font-weight: 900; font-size: 18px; }
+.pet-card > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); }
+.pet-name { font-weight: 900; font-size: 17px; }
 .pet-attacks { display: flex; gap: 4px; }
-.pet-attacks img { width: 24px; height: 24px; object-fit: contain; }
+.pet-attacks img { width: 22px; height: 22px; object-fit: contain; }
 .pet-card:hover { transform: translateY(-3px); }
 .pet-card:has(input:checked) { background: var(--purple-soft); transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .pet-card:has(input:checked)::after {
@@ -238,6 +242,38 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
   border: 2px solid var(--ink); font-weight: 900;
 }
 .pet-card:has(input:focus-visible) { outline: 3px solid var(--purple); outline-offset: 3px; }
+
+/* Panel de detalle: solo en desktop (en celular la tarjeta marcada basta). */
+.pet-detail { display: none; }
+.pet-detail-empty { margin: auto; text-align: center; font-weight: 800; opacity: 0.6; }
+.pet-detail-body { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; }
+.pet-detail-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; border: 3px solid var(--ink); }
+.pet-detail-name { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 900; }
+.pet-detail-attacks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.pet-detail-attacks li {
+  display: flex; align-items: center; gap: var(--space-3); padding: 3px 12px; font-weight: 800;
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px;
+}
+.pet-detail-attacks img { width: 28px; height: 28px; object-fit: contain; }
+.pet-detail-attacks b { margin-left: auto; }
+
+@media (min-width: 640px) {
+  .pet-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .pet-name { font-size: 18px; }
+  .pet-attacks img { width: 24px; height: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .screen.pick-screen { max-width: var(--w-wide); }
+  .pet-form {
+    display: grid; grid-template-columns: 1fr 340px; grid-template-rows: 1fr auto;
+    grid-template-areas: 'grid detail' 'grid actions'; gap: var(--space-4) var(--space-5);
+  }
+  .pet-grid { grid-area: grid; align-content: start; }
+  .pet-detail { grid-area: detail; display: flex; flex-direction: column; padding: var(--space-4); }
+  .pick-screen .action-bar { grid-area: actions; }
+  .pick-screen .action-bar > .btn-primary { max-width: none; }
+}
 
 /* ---------- Mapa ---------- */
 .hud { margin: 0; font-weight: 800; background: var(--ink); color: var(--bg); padding: 4px 14px; border-radius: 14px; text-align: center; }
@@ -357,7 +393,6 @@ button.mode-card:active { transform: translate(2px, 2px); box-shadow: var(--shad
 
 /* ---------- Celular ---------- */
 @media (max-width: 560px) {
-  .pet-grid { grid-template-columns: repeat(2, 1fr); }
   .attack-grid { grid-template-columns: repeat(2, 1fr); }
   .vs { width: 40px; height: 40px; font-size: 18px; }
   .fighter figcaption { font-size: 15px; flex-direction: column; gap: 2px; }

@@ -1,11 +1,19 @@
 import { $, html, type Screen } from '../router';
 import { asset, ATTACK_LABEL } from '../assets';
-import { PETS, type PetId } from '../../data/pets';
+import { getPet, PETS, type PetId } from '../../data/pets';
+import type { Attack } from '../../data/attacks';
+
+/** Ataques agrupados con su cantidad, en orden de aparición: Piedra ×2, Papel ×1… */
+function countAttacks(attacks: readonly Attack[]): [Attack, number][] {
+  const counts = new Map<Attack, number>();
+  for (const a of attacks) counts.set(a, (counts.get(a) ?? 0) + 1);
+  return [...counts];
+}
 
 export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => void; onBack: () => void }): Screen {
   return (root) => {
     root.append(html(`
-      <section class="screen">
+      <section class="screen pick-screen">
         <h1 class="title" tabindex="-1">Elige tu mascota</h1>
         <p class="lead">${opts.subtitle}</p>
         <form class="pet-form">
@@ -21,20 +29,51 @@ export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => v
                 </span>
               </label>`).join('')}
           </fieldset>
+          <aside class="card pet-detail" aria-hidden="true">
+            <p class="pet-detail-empty">Elige una mascota para ver sus ataques.</p>
+            <div class="pet-detail-body" hidden>
+              <img class="pet-detail-photo" alt="">
+              <p class="pet-detail-name"></p>
+              <ul class="pet-detail-attacks"></ul>
+            </div>
+          </aside>
           <div class="action-bar">
             <button type="button" class="btn" data-back>← Menú</button>
-            <button type="submit" class="btn btn-primary" disabled>Seleccionar</button>
+            <button type="submit" class="btn btn-primary" disabled>Elegir</button>
           </div>
         </form>
       </section>`));
 
     const form = $(root, 'form') as HTMLFormElement;
     const submit = $(root, '[type=submit]') as HTMLButtonElement;
-    form.addEventListener('change', () => (submit.disabled = false));
+    const detail = $(root, '.pet-detail');
+
+    const selected = (): PetId | null => {
+      const value = new FormData(form).get('pet');
+      return typeof value === 'string' ? (value as PetId) : null;
+    };
+
+    form.addEventListener('change', () => {
+      const id = selected();
+      if (!id) return;
+      const pet = getPet(id);
+      submit.disabled = false;
+      submit.textContent = `Elegir a ${pet.name}`;
+
+      $(detail, '.pet-detail-empty').hidden = true;
+      $(detail, '.pet-detail-body').hidden = false;
+      ($(detail, '.pet-detail-photo') as HTMLImageElement).src = asset.photo(id);
+      $(detail, '.pet-detail-name').textContent = pet.name;
+      $(detail, '.pet-detail-attacks').replaceChildren(
+        html(countAttacks(pet.attacks)
+          .map(([a, n]) => `<li><img src="${asset.attack(a)}" alt="">${ATTACK_LABEL[a]}<b>×${n}</b></li>`)
+          .join('')),
+      );
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const value = new FormData(form).get('pet');
-      if (typeof value === 'string') opts.onPick(value as PetId);
+      const id = selected();
+      if (id) opts.onPick(id);
     });
     $(root, '[data-back]').addEventListener('click', opts.onBack);
   };
