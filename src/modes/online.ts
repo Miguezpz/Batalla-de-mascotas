@@ -24,7 +24,7 @@ export function startOnline(goMenu: () => void): void {
 function lobby(myId: PetId, goMenu: () => void): void {
   show((root) => {
     root.append(html(`
-      <section class="screen">
+      <section class="screen screen--center lobby-screen">
         <h1 class="title" tabindex="-1">Multijugador</h1>
         <p class="lead">Juegas con <strong>${getPet(myId).name}</strong>.</p>
         <div class="lobby">
@@ -32,11 +32,13 @@ function lobby(myId: PetId, goMenu: () => void): void {
             <span class="mode-emoji" aria-hidden="true">⚡</span>
             <span class="mode-title">Partida rápida</span>
             <span class="mode-text">Te emparejamos con quien esté esperando.</span>
+            <span class="mode-go" aria-hidden="true"><span class="mode-go-label">Buscar</span> →</span>
           </button>
           <button type="button" class="card mode-card" data-create>
             <span class="mode-emoji" aria-hidden="true">🏠</span>
             <span class="mode-title">Crear sala</span>
             <span class="mode-text">Recibe un código y compártelo con tu rival.</span>
+            <span class="mode-go" aria-hidden="true"><span class="mode-go-label">Crear</span> →</span>
           </button>
           <form class="card mode-card join-form">
             <span class="mode-emoji" aria-hidden="true">🔑</span>

@@ -13,7 +13,7 @@ const MODES: { id: Mode; title: string; text: string; emoji: string }[] = [
 export function menuScreen(onMode: (mode: Mode) => void): Screen {
   return (root) => {
     root.append(html(`
-      <section class="screen menu">
+      <section class="screen screen--center menu">
         <header class="hero">
           <div class="hero-heads" aria-hidden="true">
             ${PETS.map((p) => `<img src="${asset.head(p.id)}" alt="">`).join('')}
@@ -27,6 +27,7 @@ export function menuScreen(onMode: (mode: Mode) => void): Screen {
               <span class="mode-emoji" aria-hidden="true">${m.emoji}</span>
               <span class="mode-title">${m.title}</span>
               <span class="mode-text">${m.text}</span>
+              <span class="mode-go" aria-hidden="true"><span class="mode-go-label">Jugar</span> →</span>
             </button>`).join('')}
         </div>
       </section>`));
