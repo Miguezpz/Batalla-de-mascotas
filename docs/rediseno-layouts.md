@@ -228,11 +228,21 @@ Recomendación: si `styles.css` crece mucho (hoy 253 líneas), separarlo en `bas
 
 Verificar en: **375×667**, **390×844**, **844×390** (horizontal), **768×1024**, **1280×800**, **1440×900**.
 
-- [ ] Ninguna pantalla necesita scroll para llegar a su acción principal.
-- [ ] El botón Antes | Ahora no tapa nada en ningún tamaño.
-- [ ] Sin scroll horizontal; objetivos táctiles ≥ 44 px.
-- [ ] Mapa: cruceta visible solo en táctil; en desktop el mapa ocupa al menos el 70 % del alto.
-- [ ] Combate: marcador visible durante todo el duelo; resultado y botones sin bajar.
-- [ ] Teclado: el foco sigue llegando al `h1` de cada pantalla y al primer botón del resultado.
-- [ ] `prefers-reduced-motion` sigue desactivando animaciones.
-- [ ] `npm test` y `npm run typecheck` pasan (los cambios son de UI; la lógica de `src/game/` no se toca).
+- [x] Ninguna pantalla necesita scroll para llegar a su acción principal.
+- [x] El botón Antes | Ahora no tapa nada en ningún tamaño.
+- [x] Sin scroll horizontal; objetivos táctiles ≥ 44 px.
+- [x] Mapa: cruceta visible solo en táctil; en desktop el mapa ocupa al menos el 70 % del alto.
+- [x] Combate: marcador visible durante todo el duelo; resultado y botones sin bajar.
+- [x] Teclado: el foco sigue llegando al `h1` de cada pantalla y al primer botón del resultado.
+- [x] `prefers-reduced-motion` sigue desactivando animaciones.
+- [x] `npm test` y `npm run typecheck` pasan (los cambios son de UI; la lógica de `src/game/` no se toca).
+
+### Resultado del QA (Fase 5)
+
+Revisado con un script que recorre menú → elegir mascota → combate (elección, duelo, resultado) → mapa en los 6 tamaños.
+
+- En 375×667 y 390×844 nada queda fuera; en Elegir mascota la página es más alta, pero la barra fija mantiene visible **Elegir**.
+- 844×390: el menú usa 3 columnas compactas y el combate y el mapa ocultan el encabezado. El duelo cabe con el marcador fijo arriba.
+- 1280×800 y 1440×900: todas las pantallas caben sin scroll; el mapa ocupa el 70–73 % del alto.
+- Objetivos táctiles: con `pointer: coarse`, el toggle, **Salir** y **Saltar animación** llegan a 44 px.
+- El emulador solo simula táctil por debajo de 768 px, así que en 768×1024 se probó con mouse.
