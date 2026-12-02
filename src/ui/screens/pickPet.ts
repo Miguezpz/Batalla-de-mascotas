@@ -1,5 +1,5 @@
 import { $, html, type Screen } from '../router';
-import { asset, ATTACK_LABEL } from '../assets';
+import { asset, ATTACK_LABEL, PHOTO_SIZES, photoImg, setPhoto } from '../assets';
 import { getPet, PETS, type PetId } from '../../data/pets';
 import type { Attack } from '../../data/attacks';
 
@@ -22,7 +22,7 @@ export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => v
             ${PETS.map((p) => `
               <label class="card pet-card">
                 <input type="radio" name="pet" value="${p.id}" class="sr-only">
-                <img src="${asset.photo(p.id)}" alt="" loading="lazy">
+                ${photoImg(p.id, PHOTO_SIZES.card)}
                 <span class="pet-name">${p.name}</span>
                 <span class="pet-attacks" aria-label="Ataques: ${p.attacks.map((a) => ATTACK_LABEL[a]).join(', ')}">
                   ${p.attacks.map((a) => `<img src="${asset.attack(a)}" alt="">`).join('')}
@@ -32,7 +32,7 @@ export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => v
           <aside class="card pet-detail" aria-hidden="true">
             <p class="pet-detail-empty">Elige una mascota para ver sus ataques.</p>
             <div class="pet-detail-body" hidden>
-              <img class="pet-detail-photo" alt="">
+              <img class="pet-detail-photo" width="400" height="390" decoding="async" alt="">
               <p class="pet-detail-name"></p>
               <ul class="pet-detail-attacks"></ul>
             </div>
@@ -62,7 +62,7 @@ export function pickPetScreen(opts: { subtitle: string; onPick: (id: PetId) => v
 
       $(detail, '.pet-detail-empty').hidden = true;
       $(detail, '.pet-detail-body').hidden = false;
-      ($(detail, '.pet-detail-photo') as HTMLImageElement).src = asset.photo(id);
+      setPhoto($(detail, '.pet-detail-photo') as HTMLImageElement, id, PHOTO_SIZES.detail);
       $(detail, '.pet-detail-name').textContent = pet.name;
       $(detail, '.pet-detail-attacks').replaceChildren(
         html(countAttacks(pet.attacks)

@@ -31,12 +31,15 @@ npm test           # pruebas (Vitest)
 npm run typecheck  # revisión de tipos
 npm run build      # genera dist/
 npm start          # sirve dist/ y el WebSocket en http://localhost:8080
+npm run images     # regenera las imágenes optimizadas de public/img (WebP)
 ```
 
 ## Estructura
 
 ```
 public/antes/      versión original (Antes)
+public/img/        imágenes optimizadas de Ahora (generadas con npm run images)
+scripts/           script de optimización de imágenes
 src/data/          mascotas y ataques
 src/game/          lógica pura: combate, choques, colocación, mundo, bucle, entrada, dibujo
 src/ui/            pantallas y botón Antes | Ahora

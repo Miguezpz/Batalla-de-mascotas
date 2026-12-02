@@ -1,5 +1,5 @@
 import { html, type Screen } from '../router';
-import { asset } from '../assets';
+import { asset, preloadGameImages } from '../assets';
 import { PETS } from '../../data/pets';
 import { eraCallout } from '../toggle';
 
@@ -17,7 +17,7 @@ export function menuScreen(onMode: (mode: Mode) => void): Screen {
       <section class="screen screen--center menu">
         <header class="hero">
           <div class="hero-heads" aria-hidden="true">
-            ${PETS.map((p) => `<img src="${asset.head(p.id)}" alt="">`).join('')}
+            ${PETS.map((p) => `<img src="${asset.head(p.id)}" width="64" height="64" alt="">`).join('')}
           </div>
           <h1 class="title" tabindex="-1">Batalla de mascotas</h1>
           <p class="lead">Piedra, papel o tijera con las mascotas de mi familia.</p>
@@ -33,6 +33,8 @@ export function menuScreen(onMode: (mode: Mode) => void): Screen {
         </div>
         ${eraCallout()}
       </section>`));
+
+    preloadGameImages(PETS.map((p) => p.id));
 
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
       b.addEventListener('click', () => onMode(b.dataset.mode as Mode)),

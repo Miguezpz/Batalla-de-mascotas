@@ -59,7 +59,10 @@ body {
   background: var(--dots), var(--bg);
 }
 
-img { display: block; }
+/* height: auto para que width/height del HTML solo reserven la proporción. */
+img { display: block; height: auto; }
+/* Color de relleno mientras llega cada foto. */
+.pet-card > img, .pet-detail-photo, .fighter img { background-color: var(--purple-soft); }
 [hidden] { display: none !important; }
 
 .sr-only {

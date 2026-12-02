@@ -1,5 +1,5 @@
 import { $, html, renderActions, type Action, type Screen } from '../router';
-import { asset, ATTACK_LABEL } from '../assets';
+import { asset, ATTACK_LABEL, PHOTO_SIZES, photoImg } from '../assets';
 import { handSvg } from '../hands';
 import type { Attack } from '../../data/attacks';
 import type { Pet } from '../../data/pets';
@@ -35,13 +35,13 @@ export function battleScreen(opts: BattleOptions): Screen {
         <h1 class="title" tabindex="-1">¡Combate!</h1>
         <div class="versus">
           <figure class="card fighter" data-side="me">
-            <img src="${asset.photo(me.pet.id)}" alt="">
+            ${photoImg(me.pet.id, PHOTO_SIZES.fighter)}
             <figcaption><span class="tag">${me.label}</span> ${me.pet.name}</figcaption>
             <output class="score" data-score="me">🏆 0</output>
           </figure>
           <div class="vs" aria-hidden="true">VS</div>
           <figure class="card fighter" data-side="rival">
-            <img src="${asset.photo(rival.pet.id)}" alt="">
+            ${photoImg(rival.pet.id, PHOTO_SIZES.fighter)}
             <figcaption><span class="tag tag-rival">${rival.label}</span> ${rival.pet.name}</figcaption>
             <output class="score" data-score="rival">💀 0</output>
           </figure>
