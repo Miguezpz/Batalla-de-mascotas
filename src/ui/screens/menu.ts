@@ -1,6 +1,7 @@
 import { html, type Screen } from '../router';
 import { asset } from '../assets';
 import { PETS } from '../../data/pets';
+import { eraCallout } from '../toggle';
 
 export type Mode = 'campaign' | 'random' | 'online';
 
@@ -30,6 +31,7 @@ export function menuScreen(onMode: (mode: Mode) => void): Screen {
               <span class="mode-go" aria-hidden="true"><span class="mode-go-label">Jugar</span> →</span>
             </button>`).join('')}
         </div>
+        ${eraCallout()}
       </section>`));
 
     root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
